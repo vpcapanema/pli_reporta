@@ -205,6 +205,11 @@ if FRONTEND_DIR.exists():
     )
 
 
+@app.get("/glossario", include_in_schema=False)
+def glossario():
+    return FileResponse(FRONTEND_DIR / "glossario.html", headers=_HTML_NO_CACHE)
+
+
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(FRONTEND_DIR / "index.html", headers=_HTML_NO_CACHE)
