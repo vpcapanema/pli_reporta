@@ -3,8 +3,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_WEAK_SECRET_KEYS = {
+    "",
+    "change-me",
+    "troque-em-producao-use-segredo-longo-e-aleatorio",
+}
 
 
 class Settings(BaseSettings):
@@ -34,6 +40,24 @@ class Settings(BaseSettings):
         elif url.startswith("postgresql+psycopg2://"):
             url = "postgresql+psycopg://" + url[len("postgresql+psycopg2://"):]
         return url
+
+    @model_validator(mode="after")
+    def _reject_weak_secret_in_production(self) -> "Settings":
+        """Falha rapido em vez de rodar com uma chave previsivel em producao.
+
+        SECRET_KEY assina tokens de sessao de moderador e nonces de captura
+        (services/auth.py, services/nonce.py); um valor padrao/vazio permite
+        forjar ambos.
+        """
+        if self.app_env != "development" and self.secret_key.strip() in _WEAK_SECRET_KEYS:
+            msg = (
+                "SECRET_KEY nao configurada (ou usando valor padrao inseguro) "
+                f"com APP_ENV={self.app_env!r}. Defina uma SECRET_KEY forte "
+                "antes de subir fora do ambiente de desenvolvimento."
+            )
+            raise ValueError(msg)
+        return self
+
     photo_storage_dir: str = "./backend/storage/photos"
     public_base_url: str = "http://localhost:8080"
 

@@ -5,9 +5,13 @@ import hashlib
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from ..config import settings
+
+
+class InvalidPhotoError(ValueError):
+    """Levantado quando os bytes recebidos nao sao uma imagem decodificavel."""
 
 
 def save_photo(image_bytes: bytes, report_id: str) -> tuple[str, str]:
@@ -18,8 +22,11 @@ def save_photo(image_bytes: bytes, report_id: str) -> tuple[str, str]:
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / f"{report_id}.jpg"
 
-    img = Image.open(BytesIO(image_bytes))
-    img = img.convert("RGB")
+    try:
+        img = Image.open(BytesIO(image_bytes))
+        img = img.convert("RGB")
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        raise InvalidPhotoError("Arquivo enviado nao e uma imagem valida.") from exc
     # Limita lado maior para 1600 px — economiza disco e CDN.
     max_side = 1600
     if max(img.size) > max_side:

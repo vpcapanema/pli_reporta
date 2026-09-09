@@ -18,6 +18,7 @@ from ..services import nonce as nonce_svc
 from ..services import scope as scope_svc
 from ..services.layer_feed import feature_collection
 from ..services.layer_publish import finalize_report_layers
+from ..services.photos import InvalidPhotoError
 from ..services.pipeline import ingest_report, report_to_feature
 from ..services.report_catalog import catalog_payload
 from ..services.text_format import format_portuguese_text
@@ -118,6 +119,8 @@ async def create_report(
         )
     except scope_svc.ScopeRejectedError as exc:
         raise HTTPException(422, detail=exc.detail) from exc
+    except InvalidPhotoError as exc:
+        raise HTTPException(400, detail=str(exc)) from exc
     db.commit()
 
     rep = result.report

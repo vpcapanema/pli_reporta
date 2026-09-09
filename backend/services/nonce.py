@@ -6,6 +6,8 @@ devolve o nonce; o backend confirma assinatura e validade. Isso eleva s_capture_
 """
 from __future__ import annotations
 
+import time
+
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from ..config import settings
@@ -20,6 +22,19 @@ def issue_nonce(client_id: str | None = None) -> str:
     return _serializer().dumps(payload)
 
 
+# Nonces ja consumidos (uso unico): nonce -> timestamp de consumo.
+# Processo roda com um unico worker uvicorn (Dockerfile), por isso um
+# dict em memoria e suficiente sem precisar de armazenamento compartilhado.
+_used_nonces: dict[str, float] = {}
+
+
+def _purge_expired_used_nonces(now: float) -> None:
+    ttl = settings.capture_nonce_offline_ttl_seconds
+    expired = [n for n, ts in _used_nonces.items() if now - ts > ttl]
+    for n in expired:
+        _used_nonces.pop(n, None)
+
+
 def verify_nonce(nonce: str | None, *, offline: bool = False) -> bool:
     if not nonce:
         return False
@@ -30,6 +45,12 @@ def verify_nonce(nonce: str | None, *, offline: bool = False) -> bool:
     )
     try:
         _serializer().loads(nonce, max_age=max_age)
-        return True
     except (SignatureExpired, BadSignature):
         return False
+
+    now = time.time()
+    _purge_expired_used_nonces(now)
+    if nonce in _used_nonces:
+        return False
+    _used_nonces[nonce] = now
+    return True
