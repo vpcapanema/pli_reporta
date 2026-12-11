@@ -6,7 +6,9 @@ function Get-VmPlink {
     if (-not $plink) { throw 'PuTTY plink.exe nao encontrado' }
     $ppk = @(
         'D:\REPOSITORIOS\sigma-pli\chave_ppk\SRV-SISTEMA-30001480.ppk',
-        'D:\REPOSITORIOS\PLI-HazardTrack\SRV-SISTEMA-30001480.ppk'
+        'D:\REPOSITORIOS\PLI-HazardTrack\SRV-SISTEMA-30001480.ppk',
+        'R:\sigma_pli\chave_ppk\SRV-SISTEMA-30001480.ppk',
+        'R:\pli_hazardtrack\SRV-SISTEMA-30001480.ppk'
     ) | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $ppk) { throw 'Arquivo .ppk da VM nao encontrado' }
     @{
