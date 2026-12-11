@@ -1078,10 +1078,12 @@ body.access-page .access-main {
   line-height: 0;
 }
 
-.access-app-icon svg {
+.access-app-icon svg,
+.access-app-icon img {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: contain;
 }
 
 .access-app-name {
@@ -1627,6 +1629,17 @@ body.viewer-page main.viewer-main {
 .public-brand img,
 .gestao-brand img {
   display: none;
+}
+
+/* Simbolo oficial do kit identidade-visual: unica imagem visivel da marca,
+   na mesma caixa (1.08em) do icone antigo, sem deformar. */
+.sidebar-brand .sidebar-brand-mark img,
+.public-brand .sidebar-brand-mark img,
+.gestao-brand .sidebar-brand-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .public-nav {

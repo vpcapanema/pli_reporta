@@ -1,7 +1,9 @@
 /** Marca PLI Reporta nas sidebars — icone verde + nome branco, slogan abaixo.
  *  Mesma marca do cabeçalho da página inicial, para não haver duas identidades. */
 
-export const PLI_MARK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2.5L14 19V5L6.5 10H4a1 1 0 0 0-1 1Z"/><path d="M6.5 14v4.5a1.5 1.5 0 0 0 3 0V16"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/><path d="M20.5 7a7 7 0 0 1 0 10"/></svg>';
+/* Simbolo oficial do kit identidade-visual (fundo escuro da sidebar). Montado
+ * em runtime, entao recebe o prefixo da app como o link da marca. */
+export const PLI_MARK_SVG = `<img src="${window.__BASE_PATH__ || ''}/static/img/brand/reporta-simbolo-colorido-fundo-escuro.svg" alt="" width="512" height="512">`;
 
 /**
  * A marca e montada em runtime, depois da entrega da pagina, entao escapa da
